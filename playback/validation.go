@@ -154,6 +154,9 @@ func (i *Input) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &v); err != nil {
 		return err
 	}
+	if v.Kind != "" && v.Kind != "local-file" && v.Kind != "http" {
+		return errors.New("invalid input kind")
+	}
 	if v.Location == "" {
 		return errors.New("empty location")
 	}
@@ -199,6 +202,12 @@ func (e *Error) UnmarshalJSON(data []byte) error {
 	return nil
 }
 func (s Status) Validate() error {
+	if s.Duration != nil && !finiteSeconds(*s.Duration) {
+		return errors.New("invalid duration")
+	}
+	if s.Volume != nil && (!finiteSeconds(*s.Volume) || *s.Volume > 100) {
+		return errors.New("invalid volume")
+	}
 	switch s.State {
 	case Idle, Loading, Playing, Paused, Failed:
 	default:

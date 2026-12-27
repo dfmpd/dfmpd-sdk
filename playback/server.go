@@ -99,7 +99,18 @@ func Serve(ctx context.Context, in io.ReadCloser, out io.WriteCloser, name strin
 			if callErr == nil {
 				startupStop()
 				endStartup()
-				value = DefaultCapabilities(name)
+				caps := DefaultCapabilities(name)
+				if v, ok := adapter.(VolumeBackend); ok && v != nil {
+					caps.Operations = append(caps.Operations, "volume")
+				}
+				if v, ok := adapter.(InputCapabilities); ok {
+					caps.Inputs = v.SupportedInputs()
+				}
+				if e := caps.Validate(); e != nil {
+					endCall()
+					return e
+				}
+				value = caps
 			}
 		case adapter == nil:
 			callErr = &Error{Code: Rejected, Message: "plugin is not initialized"}
@@ -177,6 +188,13 @@ func bounded(ctx context.Context, fn func() error) error {
 func dispatch(ctx context.Context, a Backend, req Request) (any, error) {
 	var fn func() error
 	switch req.Method {
+	case "playback.volume":
+		var params VolumeParams
+		v, ok := a.(VolumeBackend)
+		if !ok || Decode(req.Params, &params) != nil {
+			return nil, invalidParams()
+		}
+		fn = func() error { return v.SetVolume(ctx, params.Percent) }
 	case "playback.play":
 		var input Input
 		if Decode(req.Params, &input) != nil || input.Location == "" {

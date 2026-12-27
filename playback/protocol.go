@@ -82,6 +82,13 @@ func Decode(data []byte, v any) error {
 	}
 	return json.Unmarshal(data, v)
 }
+
+func DecodeRequired(data []byte, v any, required ...string) error {
+	if _, e := object(data, required...); e != nil {
+		return e
+	}
+	return json.Unmarshal(data, v)
+}
 func Frame(v any) ([]byte, error) {
 	b, err := json.Marshal(v)
 	if err != nil {

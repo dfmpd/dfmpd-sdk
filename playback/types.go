@@ -5,9 +5,10 @@ package playback
 import "context"
 
 // Input is a provisional playback location, not a media identity or Source
-// descriptor. M1 supports local files only; other delivery methods remain open.
+// descriptor. Local-file remains the default; typed HTTP is an optional negotiated extension.
 type Input struct {
 	Location string `json:"location"`
+	Kind     string `json:"kind,omitempty"`
 }
 
 type State string
@@ -23,6 +24,9 @@ const (
 // Status describes observed backend state, not authoritative Core state.
 // A nil position means it is not currently available; values are in seconds.
 type Status struct {
+	Duration  *float64 `json:"duration_seconds,omitempty"`
+	Volume    *float64 `json:"volume_percent,omitempty"`
+	EndReason string   `json:"end_reason,omitempty"`
 	// Idle reports no active input; Paused records pause intent, even while idle.
 	Idle     bool     `json:"idle"`
 	Paused   bool     `json:"paused"`
@@ -76,4 +80,26 @@ type Backend interface {
 	Seek(context.Context, float64) error
 	Status(context.Context) (Status, error)
 	Close() error
+}
+
+// Optional additive v1 capabilities. Old backends need not implement these.
+type VolumeBackend interface {
+	SetVolume(context.Context, float64) error
+}
+type InputCapabilities interface{ SupportedInputs() []string }
+type VolumeParams struct {
+	Percent float64 `json:"percent"`
+}
+
+func (p *VolumeParams) UnmarshalJSON(b []byte) error {
+	type plain VolumeParams
+	var v plain
+	if e := DecodeRequired(b, &v, "percent"); e != nil {
+		return e
+	}
+	if !finiteSeconds(v.Percent) || v.Percent > 100 {
+		return invalidParams()
+	}
+	*p = VolumeParams(v)
+	return nil
 }

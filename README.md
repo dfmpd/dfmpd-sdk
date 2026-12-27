@@ -1,7 +1,8 @@
-# DFMPD Playback SDK (experimental)
+# DFMPD SDK (experimental)
 
-Module: `github.com/dfmpd/dfmpd-sdk`. This unpublished module contains only the
-Playback PoC communication boundary. It uses the Go standard library and has
+Module: `github.com/dfmpd/dfmpd-sdk`. The published baseline contains the
+Playback PoC communication boundary. This development checkout also provides
+an independent experimental multi-capability connector contract. It uses the Go standard library and has
 no dependency on the daemon, its internal packages, or mpv.
 
 `playback` provides wire DTOs, protocol version/capabilities, portable errors,
@@ -10,6 +11,17 @@ call `Serve` with owned stdin/stdout streams and an implementation name.
 The executable must exit when Serve returns. stderr is for diagnostics.
 Backend contexts/errors are local Go calls; only DTOs cross the wire.
 Process launch, supervision, RPC proxy, and Core conversions belong to the host.
+
+`protocol` provides connector v2 initialization/settings, multi-category
+capabilities, bounded concurrent handlers and independent request errors.
+`media`, `metadata`, and `artwork` provide direct information references and
+Metadata/Artwork v1 DTOs and registration helpers. See [connector contract](protocol/README.md).
+`source` adds bounded search/browse pages and private playback resolution;
+`lyrics` adds versioned chunked documents with independent main/pronunciation/
+translation layers. `control` is the separate public daemon client transport
+(Call/Watch), used by CLI and MPRIS; it is not a plugin RPC implementation.
+These new packages are not yet published. The existing `playback` API and v1
+wire behavior below remain unchanged; v2 is not an automatic upgrade of v1.
 
 ## Protocol
 
@@ -52,7 +64,17 @@ GOWORK=off go list -deps ./...
 
 The daemon's development checkout uses a local `replace` pointing at this
 directory. This module does not use a reverse replace or a workspace dependency
-on the daemon. It is an independent Git repository; changes here are not tracked
-by the parent repository, whose `workspace/` directory is ignored.
+on the daemon. It is an independent Git repository alongside Core/MPV/Navidrome/MPRIS in a
+non-Git development root; it is no longer nested under the daemon checkout.
 
 Code extracted from DFMPD retains its AGPL-3.0 license; see LICENSE.
+
+## Optional Playback v1 capabilities in this development version
+
+HTTP input and volume are additive opt-in capabilities. Old Backends and local
+inputs remain supported. Input.kind is absent/local-file by default; http must
+be advertised. VolumeBackend and InputCapabilities are optional Go interfaces.
+Status may report duration_seconds, volume_percent and end_reason. A host checks
+capabilities before sending new operations/inputs; no implicit fallback occurs.
+New features require publishing this checkout before external consumers can
+remove their local development replace directives.
