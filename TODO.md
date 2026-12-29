@@ -9,3 +9,11 @@
 - [ ] Publish the new SDK when authorized; pin dependent modules and remove development replace directives.
 - [ ] Review schema/version stability after more independent providers.
 - [ ] Consider explicit connector cancellation messages; current early cancellation can retire a session after its grace.
+
+## Daily-use optional contracts
+
+- [x] Playback capability-checked paused loading without changing mandatory Backend.
+- [x] Source hierarchy/Playlist references and stable URI import interfaces/validation.
+- [x] Bounded collection import caller deadline (35 seconds).
+- [ ] Publish reviewed SDK revision and remove sibling-module replaces in consumers.
+- [ ] Metadata umbrella capabilities, cross-provider adoption and Chapters remain a separate migration.

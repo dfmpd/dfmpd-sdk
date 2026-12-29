@@ -26,7 +26,7 @@ func (e *RPCError) Error() string { return fmt.Sprintf("RPC %d: %s", e.Code, e.M
 // mutations: a transport failure/timeout can leave the operation outcome unknown.
 func Call(ctx context.Context, socket, method string, params any, result any) (err error) {
 	timeout := 15 * time.Second
-	if method == "daemon.reload" {
+	if method == "daemon.reload" || method == "queue.add_collection" {
 		timeout = 35 * time.Second
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)

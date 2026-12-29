@@ -100,6 +100,9 @@ func Serve(ctx context.Context, in io.ReadCloser, out io.WriteCloser, name strin
 				startupStop()
 				endStartup()
 				caps := DefaultCapabilities(name)
+				if _, ok := adapter.(PausedBackend); ok {
+					caps.Operations = append(caps.Operations, "play_paused")
+				}
 				if v, ok := adapter.(VolumeBackend); ok && v != nil {
 					caps.Operations = append(caps.Operations, "volume")
 				}
@@ -188,6 +191,13 @@ func bounded(ctx context.Context, fn func() error) error {
 func dispatch(ctx context.Context, a Backend, req Request) (any, error) {
 	var fn func() error
 	switch req.Method {
+	case "playback.play_paused":
+		var input Input
+		v, ok := a.(PausedBackend)
+		if !ok || Decode(req.Params, &input) != nil || input.Location == "" {
+			return nil, invalidParams()
+		}
+		fn = func() error { return v.PlayPaused(ctx, input) }
 	case "playback.volume":
 		var params VolumeParams
 		v, ok := a.(VolumeBackend)

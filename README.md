@@ -78,3 +78,17 @@ Status may report duration_seconds, volume_percent and end_reason. A host checks
 capabilities before sending new operations/inputs; no implicit fallback occurs.
 New features require publishing this checkout before external consumers can
 remove their local development replace directives.
+
+## Optional daily-use extensions (local development contract)
+
+Playback implementations may implement `playback.PausedBackend` to advertise
+`play_paused`. A host must check the capability and must not emulate it by audible
+Play followed by Pause. Existing mandatory v1 operations are unchanged.
+
+Source implementations may implement `source.Browser` for `source.children`
+(artists/albums/playlists or children of an artist/album/playlist), and
+`source.Importer` for `source.import` (one stable public URI to one track).
+The host owns queue expansion and validates instance/kind/paging. Neither method
+returns a private playback Descriptor; Resolve remains separate and fresh.
+Playlist references are now permitted; old `source.browse` behavior is unchanged.
+These APIs are not yet published in the existing remote SDK pseudo-version.

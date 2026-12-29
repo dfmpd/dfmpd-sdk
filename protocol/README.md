@@ -144,3 +144,12 @@ means display earlier. No text normalization or inferred line alignment occurs.
 The `control` package is separate: it implements public daemon client Call/Watch
 and carries no plugin-specific DTOs. Player event subscriptions use that client
 contract, not this plugin protocol's absent event channel.
+
+Optional Source operations `children` and `import` are advertised only by
+implementations of the corresponding source interfaces. `children` accepts either
+collection=artists|albums|playlists or parent={instance_id,kind,id}, plus
+instance_id/offset/limit. `import` accepts instance_id/uri and returns a single
+track Item. Public identity and private Resolve input remain separate.
+Optional Playback operation `play_paused` accepts the ordinary Input, but the
+implementation must load it paused before audio output can start. No host fallback
+through play+pause is permitted. Hosts/old plugins continue to negotiate operations.

@@ -126,6 +126,41 @@ func Register(b *protocol.Backend, p Provider) {
 		b.Handlers = map[string]protocol.Handler{}
 	}
 	b.Categories["source"] = protocol.Capability{Version: Version, Operations: []string{"search", "browse", "resolve"}}
+	if importer, ok := p.(Importer); ok {
+		cap := b.Categories["source"]
+		cap.Operations = append(cap.Operations, "import")
+		b.Categories["source"] = cap
+		b.Handlers["source.import"] = func(ctx context.Context, raw json.RawMessage) (any, error) {
+			var q ImportQuery
+			if protocol.Decode(raw, &q) != nil {
+				return nil, &protocol.Error{Code: protocol.InvalidInput, Message: "invalid import query"}
+			}
+			item, e := importer.Import(ctx, q)
+			if e != nil {
+				return nil, e
+			}
+			if item.Reference.InstanceID != q.InstanceID || item.Reference.Kind != "track" || item.Metadata.Subject != item.Reference {
+				return nil, errors.New("invalid imported reference")
+			}
+			return checked(item, new(Item))
+		}
+	}
+	if browser, ok := p.(Browser); ok {
+		cap := b.Categories["source"]
+		cap.Operations = append(cap.Operations, "children")
+		b.Categories["source"] = cap
+		b.Handlers["source.children"] = func(ctx context.Context, raw json.RawMessage) (any, error) {
+			var q BrowseQuery
+			if protocol.Decode(raw, &q) != nil {
+				return nil, &protocol.Error{Code: protocol.InvalidInput, Message: "invalid browse query"}
+			}
+			v, e := browser.Browse(ctx, q)
+			if e != nil {
+				return nil, e
+			}
+			return checked(v, new(Page))
+		}
+	}
 	for _, method := range []string{"source.search", "source.browse"} {
 		b.Handlers[method] = func(ctx context.Context, raw json.RawMessage) (any, error) {
 			var q Query

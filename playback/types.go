@@ -86,6 +86,12 @@ type Backend interface {
 type VolumeBackend interface {
 	SetVolume(context.Context, float64) error
 }
+
+// PausedBackend loads a new input without starting audible playback. Hosts must
+// negotiate play_paused rather than assuming unknown fields change Play.
+type PausedBackend interface {
+	PlayPaused(context.Context, Input) error
+}
 type InputCapabilities interface{ SupportedInputs() []string }
 type VolumeParams struct {
 	Percent float64 `json:"percent"`

@@ -19,7 +19,7 @@ func (r Reference) Validate() error {
 		return errors.New("invalid reference")
 	}
 	switch r.Kind {
-	case "track", "album", "artist", "recording", "release":
+	case "track", "album", "artist", "recording", "release", "playlist":
 		return nil
 	}
 	return errors.New("unsupported reference kind")
