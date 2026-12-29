@@ -16,4 +16,6 @@
 - [x] Source hierarchy/Playlist references and stable URI import interfaces/validation.
 - [x] Bounded collection import caller deadline (35 seconds).
 - [ ] Publish reviewed SDK revision and remove sibling-module replaces in consumers.
-- [ ] Metadata umbrella capabilities, cross-provider adoption and Chapters remain a separate migration.
+- [x] Metadata umbrella facet registration, optional bounded inspection query, Chapters/Credits and evaluated semantics.
+- [x] Parallel lyric layers/agents and exact UTF-8 karaoke document validation.
+- [ ] Automatic cross-service candidate matching and Identification remain future work.

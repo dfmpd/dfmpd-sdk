@@ -126,6 +126,26 @@ func Register(b *protocol.Backend, p Provider) {
 		b.Handlers = map[string]protocol.Handler{}
 	}
 	b.Categories["source"] = protocol.Capability{Version: Version, Operations: []string{"search", "browse", "resolve"}}
+	if inspector, ok := p.(Inspector); ok {
+		cap := b.Categories["source"]
+		cap.Operations = append(cap.Operations, "inspect")
+		b.Categories["source"] = cap
+		b.Handlers["source.inspect"] = func(ctx context.Context, raw json.RawMessage) (any, error) {
+			var q Resolve
+			if protocol.Decode(raw, &q) != nil || q.Subject.Kind != "track" {
+				return nil, &protocol.Error{Code: protocol.InvalidInput, Message: "invalid inspection subject"}
+			}
+			d, e := inspector.Inspect(ctx, q.Subject)
+			if e != nil {
+				return nil, e
+			}
+			if d.Subject != q.Subject || d.Kind != "http" {
+				return nil, errors.New("invalid inspection descriptor")
+			}
+			return checked(d, new(Descriptor))
+		}
+	}
+
 	if importer, ok := p.(Importer); ok {
 		cap := b.Categories["source"]
 		cap.Operations = append(cap.Operations, "import")
@@ -195,4 +215,10 @@ func checked(value, target any) (any, error) {
 		return nil, errors.New("invalid source result")
 	}
 	return target, nil
+}
+
+// Inspector exposes original bytes for bounded host-mediated information lookup,
+// separately from playback Resolve. The private DTO is reused, not the operation.
+type Inspector interface {
+	Inspect(context.Context, media.Reference) (Descriptor, error)
 }

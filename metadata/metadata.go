@@ -30,6 +30,9 @@ func (q *Query) UnmarshalJSON(b []byte) error {
 // A Document is a provider observation, not an instruction to overwrite adopted
 // metadata. The host records provider/session provenance separately.
 type Document struct {
+	Evaluated       []string           `json:"evaluated,omitempty"`
+	Chapters        []Chapter          `json:"chapters,omitempty"`
+	Credits         []Credit           `json:"credits,omitempty"`
 	Subject         media.Reference    `json:"subject"`
 	Title           string             `json:"title,omitempty"`
 	Artists         []string           `json:"artists,omitempty"`
@@ -46,6 +49,9 @@ func (d *Document) UnmarshalJSON(b []byte) error {
 	}
 	if v.DurationSeconds != nil && (*v.DurationSeconds < 0 || math.IsNaN(*v.DurationSeconds) || math.IsInf(*v.DurationSeconds, 0)) {
 		return errors.New("invalid duration")
+	}
+	if e := validateDetails(Document(v)); e != nil {
+		return e
 	}
 	*d = Document(v)
 	return nil

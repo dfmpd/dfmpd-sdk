@@ -34,7 +34,7 @@ initialization only; a backend must not use that context as its session lifetime
 Example initialization result:
 
 ```json
-{"protocol_version":2,"name":"example-connector","categories":{"metadata":{"version":1,"operations":["get"]},"artwork":{"version":1,"operations":["list","read"]}}}
+{"protocol_version":2,"name":"example-connector","categories":{"metadata":{"version":1,"operations":["get","artwork_list","artwork_read"]}}}
 ```
 
 Category versions are separate from envelope version. The host validates the
@@ -92,19 +92,19 @@ messages. Raw HTTP errors/URLs may contain credentials and must not be exposed.
 ## Information categories v1
 
 `media.Reference` requires `instance_id`, `kind`, `id`. Kinds initially supported
-are track, album, artist, recording, release. These are direct provider references,
+are track, album, artist, recording, release, playlist. These are direct provider references,
 not queue identities, stream URLs, credentials, or cross-provider matches.
 The host checks the configured instance and response subject. ID formats remain
 opaque. A provider observation does not automatically replace adopted metadata.
 The host assigns observation provenance, rather than trusting a provider-supplied
-instance name. Matching/search/adoption policies are separate future contracts.
+instance name. Matching/search/adoption policies belong to the host, not registration helpers.
 
 - `metadata.get`: `{subject:Reference}` -> metadata Document. Optional fields
   include title, artists, album, duration_seconds, and typed external IDs.
   Missing information remains absent; duration zero is valid, negative is not.
-- `artwork.list`: `{subject:Reference}` -> `{subject,items:[{id,role}]}`. Up to
+- `metadata.artwork_list` (legacy `artwork.list`): `{subject:Reference}` -> `{subject,items:[{id,role}]}`. Up to
   32 items; roles front/back/artist/other. An empty list is `[]`, not null.
-- `artwork.read`: `{id,offset,limit}` -> `{id,offset,total,mime,data}`. Data uses
+- `metadata.artwork_read` (legacy `artwork.read`): `{id,offset,limit}` -> `{id,offset,total,mime,data}`. Data uses
   JSON base64 encoding. Offset and total are bytes. A read is at most 32768 bytes;
   an image at most 16 MiB. MIME is initially image/jpeg or image/png.
 
@@ -153,3 +153,30 @@ track Item. Public identity and private Resolve input remain separate.
 Optional Playback operation `play_paused` accepts the ordinary Input, but the
 implementation must load it paused before audio output can start. No host fallback
 through play+pause is permitted. Hosts/old plugins continue to negotiate operations.
+
+## Metadata facet migration and original-byte inspection
+
+Current first-party connectors advertise artwork/lyrics as Metadata operations:
+`metadata.artwork_list`, `metadata.artwork_read`, `metadata.lyrics_get`. Their DTOs
+and limits are unchanged. `metadata.Unify` performs this explicit registration
+migration, without duplicate advertised categories. Earlier examples with artwork
+categories describe legacy peers; Core explicitly bridges legacy requirements
+only when equivalent version-1 Metadata operations are present.
+
+`source.inspect {subject}` optionally returns the existing private Descriptor DTO
+for original-file inspection, separately from playback Resolve. The host converts
+it into a one-use, context-bound loopback prefix resource. Only the trusted
+inspector receives `metadata.inspect {subject,resource_url,max_bytes}`. No original
+URL/header/path/credentials are passed; max_bytes is at most 16 MiB. Inspectors
+must verify subject equality and never return resource URLs in public metadata.
+
+Metadata Document adds optional `chapters` (128 maximum), `credits` (64 maximum)
+and `evaluated` facets. Chapter start_seconds is required, finite/nonnegative and
+strictly increasing; optional ends must follow starts and not overlap. Zero start
+is valid. Evaluated facets distinguish supported-empty from unsupported.
+The host owns priority/provenance/adoption/cache; this SDK does not silently merge
+providers or identify a recording from titles. Playback v1 remains unchanged.
+
+Lyrics Document now validates parallel layers, per-layer agents and exact inclusive
+UTF-8 byte ranges. main/pronunciation/translation can have independent line counts;
+normalization must not alter text before applying cue offsets.

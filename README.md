@@ -51,8 +51,8 @@ invalid operation parameters return a portable error.
 
 Startup and RPC deadlines are bounded. A timeout or lost reply may leave an
 operation's outcome unknown: the host must not automatically replay mutations.
-There is no automatic restart, plugin manager, Source contract, or stable
-public SDK promise in this PoC.
+This Playback-v1 PoC has no automatic restart or plugin manager and makes no
+stable public SDK promise. The separate connector-v2 packages provide Source.
 
 ## Standalone validation
 
@@ -92,3 +92,9 @@ The host owns queue expansion and validates instance/kind/paging. Neither method
 returns a private playback Descriptor; Resolve remains separate and fresh.
 Playlist references are now permitted; old `source.browse` behavior is unchanged.
 These APIs are not yet published in the existing remote SDK pseudo-version.
+
+The local Metadata extension unifies Artwork/Lyrics as advertised Metadata facets,
+adds Chapters/Credits/evaluated results and optional original-byte inspection.
+Physical artwork/lyrics DTO packages remain for compatibility. See protocol/README.md
+and Core/docs/metadata.md for the host resource/adoption policy. All new APIs remain
+unpublished local development contracts; no old Playback method was changed.
