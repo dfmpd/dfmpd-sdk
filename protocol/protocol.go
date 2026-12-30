@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 dot-1245
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // Package protocol defines the experimental multi-capability connector contract.
 // It is independent of Playback v1, client IPC, and process supervision.
 package protocol

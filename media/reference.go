@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 dot-1245
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // Package media contains transport-neutral information references. These are
 // not queue identities, delivery descriptors, or authentication-bearing URLs.
 package media

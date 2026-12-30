@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 dot-1245
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // Package lyrics preserves independent main, pronunciation and translation
 // layers. Timings are milliseconds; cue offsets are inclusive UTF-8 byte offsets
 // into their CueLine.Value. Text must not be normalized before applying offsets.

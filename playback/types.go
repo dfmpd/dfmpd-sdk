@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 dot-1245
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // Package playback provides the experimental Playback stdio protocol and backend contract.
 // It does not manage plugin processes or depend on the DFMPD daemon.
 package playback

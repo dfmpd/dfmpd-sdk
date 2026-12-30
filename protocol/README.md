@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+
 # Experimental connector protocol v2
 
 This contract is independent of `playback` v1, daemon client IPC, and mpv IPC.

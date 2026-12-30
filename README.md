@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+
 # DFMPD SDK (experimental)
 
 Module: `github.com/dfmpd/dfmpd-sdk`. The published baseline contains the

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 dot-1245
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // Package setup defines declarative, pre-authentication connector setup forms.
 // It contains no process launcher, configuration writer or credential store.
 package setup
