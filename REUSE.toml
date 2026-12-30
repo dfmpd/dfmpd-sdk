@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 dot-1245
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+version = 1
+
+# Cover project metadata and files without complete inline SPDX notices.
+# Existing per-file notices take precedence; do not override third-party notices.
+[[annotations]]
+path = [
+  "README.md",
+  "TODO.md",
+  "go.mod",
+  "protocol/README.md",
+  "REUSE.toml",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 dot-1245"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
