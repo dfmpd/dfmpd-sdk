@@ -2,6 +2,7 @@ package protocol
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -25,6 +26,12 @@ type Factory func(context.Context, json.RawMessage) (*Backend, error)
 // Serve owns the streams. The executable MUST exit when Serve returns: an
 // uncooperative in-process handler cannot be forcibly stopped by Go.
 func Serve(parent context.Context, in io.ReadCloser, out io.WriteCloser, name string, open Factory) (err error) {
+	return ServeDescribed(parent, in, out, name, nil, open)
+}
+
+// ServeDescribed optionally exposes a bounded, one-shot descriptor before authentication.
+// The backend factory is never called for plugin.describe_setup.
+func ServeDescribed(parent context.Context, in io.ReadCloser, out io.WriteCloser, name string, descriptor any, open Factory) (err error) {
 	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
 	defer in.Close()
@@ -42,6 +49,28 @@ func Serve(parent context.Context, in io.ReadCloser, out io.WriteCloser, name st
 	}
 	var req Request
 	var init Initialization
+	if Decode(line, &req) == nil && req.Method == "plugin.describe_setup" {
+		var p struct {
+			Version int `json:"version"`
+		}
+		if Decode(req.Params, &p, "version") != nil || p.Version != 1 || descriptor == nil || time.Now().UnixMilli() >= req.Deadline {
+			return errors.New("setup descriptor unsupported")
+		}
+		descriptionCtx, endDescription := requestContext(startup, req.Deadline, StartupTimeout)
+		defer endDescription()
+		interruptDescription := context.AfterFunc(descriptionCtx, func() { in.Close(); out.Close() })
+		defer interruptDescription()
+		result, e := json.Marshal(descriptor)
+		if e != nil {
+			return errors.New("invalid setup descriptor")
+		}
+		data, e := Frame(Response{JSONRPC: "2.0", ID: req.ID, Result: result})
+		if e != nil {
+			return e
+		}
+		_, e = io.Copy(out, bytes.NewReader(data))
+		return e
+	}
 	if Decode(line, &req) != nil || req.Method != "plugin.initialize" || Decode(req.Params, &init) != nil {
 		return errors.New("invalid initialization")
 	}

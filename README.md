@@ -98,3 +98,9 @@ adds Chapters/Credits/evaluated results and optional original-byte inspection.
 Physical artwork/lyrics DTO packages remain for compatibility. See protocol/README.md
 and Core/docs/metadata.md for the host resource/adoption policy. All new APIs remain
 unpublished local development contracts; no old Playback method was changed.
+
+The local `setup` extension declares bounded connector account forms (`text`, `url`,
+`secret`) and validates field ownership. `protocol.ServeDescribed` optionally serves
+one pre-authentication `plugin.describe_setup` exchange without opening a backend.
+Normal `Serve`/initialize contracts remain compatible. Configuration writing and
+credential storage remain host-owned; no service-specific schema enters the SDK.

@@ -180,3 +180,12 @@ providers or identify a recording from titles. Playback v1 remains unchanged.
 Lyrics Document now validates parallel layers, per-layer agents and exact inclusive
 UTF-8 byte ranges. main/pronunciation/translation can have independent line counts;
 normalization must not alter text before applying cue offsets.
+
+## Optional account setup descriptor (local development)
+
+`plugin.describe_setup` may be the first and only request, with `params.version=1`.
+`ServeDescribed` returns a `setup.Descriptor` and exits without invoking the backend
+factory. Hosts check identity/version/field bounds. This does not change Connector
+v2 initialization or grant setup scripts/configuration-file access. Unsupported
+peers close the descriptor exchange; hosts must not infer default schemas.
+See the sibling Core docs/setup-flow.md for the public setup and persistence API.
