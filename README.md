@@ -2,9 +2,9 @@
 
 # DFMPD SDK (experimental)
 
-Module: `github.com/dfmpd/dfmpd-sdk`. The published baseline contains the
-Playback PoC communication boundary. This development checkout also provides
-an independent experimental multi-capability connector contract. It uses the Go standard library and has
+Module: `github.com/dfmpd/dfmpd-sdk`. The published SDK contains the
+Playback communication boundary and an experimental multi-capability connector
+contract. It uses the Go standard library and has
 no dependency on the daemon, its internal packages, or mpv.
 
 `playback` provides wire DTOs, protocol version/capabilities, portable errors,
@@ -22,7 +22,8 @@ Metadata/Artwork v1 DTOs and registration helpers. See [connector contract](prot
 `lyrics` adds versioned chunked documents with independent main/pronunciation/
 translation layers. `control` is the separate public daemon client transport
 (Call/Watch), used by CLI and MPRIS; it is not a plugin RPC implementation.
-These new packages are not yet published. The existing `playback` API and v1
+The packages are published in `v0.0.0-20261230133754-df96cfdf902a`.
+The existing `playback` API and v1
 wire behavior below remain unchanged; v2 is not an automatic upgrade of v1.
 
 ## Protocol
@@ -64,8 +65,9 @@ GOWORK=off go test ./...
 GOWORK=off go list -deps ./...
 ```
 
-The daemon's development checkout uses a local `replace` pointing at this
-directory. This module does not use a reverse replace or a workspace dependency
+The daemon and first-party plugins pin published SDK
+`v0.0.0-20261230133754-df96cfdf902a`; no sibling replace is required.
+This module does not use a reverse replace or a workspace dependency
 on the daemon. It is an independent Git repository alongside Core/MPV/Navidrome/MPRIS in a
 non-Git development root; it is no longer nested under the daemon checkout.
 
@@ -78,8 +80,7 @@ inputs remain supported. Input.kind is absent/local-file by default; http must
 be advertised. VolumeBackend and InputCapabilities are optional Go interfaces.
 Status may report duration_seconds, volume_percent and end_reason. A host checks
 capabilities before sending new operations/inputs; no implicit fallback occurs.
-New features require publishing this checkout before external consumers can
-remove their local development replace directives.
+These capabilities are included in the pinned public SDK revision.
 
 ## Optional daily-use extensions (local development contract)
 
@@ -93,13 +94,12 @@ Source implementations may implement `source.Browser` for `source.children`
 The host owns queue expansion and validates instance/kind/paging. Neither method
 returns a private playback Descriptor; Resolve remains separate and fresh.
 Playlist references are now permitted; old `source.browse` behavior is unchanged.
-These APIs are not yet published in the existing remote SDK pseudo-version.
+These APIs are available in the pinned public SDK revision.
 
 The local Metadata extension unifies Artwork/Lyrics as advertised Metadata facets,
 adds Chapters/Credits/evaluated results and optional original-byte inspection.
 Physical artwork/lyrics DTO packages remain for compatibility. See protocol/README.md
-and Core/docs/metadata.md for the host resource/adoption policy. All new APIs remain
-unpublished local development contracts; no old Playback method was changed.
+and Core/docs/metadata.md for the host resource/adoption policy. All APIs remain experimental; no old Playback method was changed.
 
 The local `setup` extension declares bounded connector account forms (`text`, `url`,
 `secret`) and validates field ownership. `protocol.ServeDescribed` optionally serves
