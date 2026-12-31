@@ -26,3 +26,9 @@
 - [x] 隣接SDKなしの各利用側一時コピーでtest・race・vet・buildを確認。
 - [x] 利用側の依存固定と人向け文書の再編を完了。
 - 人向け文書はWebsiteで目的別に再編。厳密な型・通信契約と過去の検証記録は各リポジトリへ残す。
+
+## Typed catalog search (2026-12-31)
+
+- [x] Optional per-kind search/capabilities, typed filters and snapshot pagination.
+- [x] Preserve legacy Source search; validate offsets, kinds, attributes and unknown filters.
+- [ ] Saved-query persistence, OR/NOT expressions and cross-provider indexing.

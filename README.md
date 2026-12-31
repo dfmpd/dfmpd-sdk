@@ -107,6 +107,29 @@ one pre-authentication `plugin.describe_setup` exchange without opening a backen
 Normal `Serve`/initialize contracts remain compatible. Configuration writing and
 credential storage remain host-owned; no service-specific schema enters the SDK.
 
+## Typed catalog search
+
+Optional Source operations `source.search_catalog` and `source.search_capabilities`
+leave legacy track search unchanged. `source.CatalogQuery` selects one of album,
+artist, track and playlist, with independent paging for each kind. Text matching
+is case-insensitive `contains` or explicit `glob` (`*` and `?`, other characters
+literal). `CatalogFilters` contains conjunctive typed conditions for BPM ranges,
+release/original release years, label, file format, release medium, genre and
+contributor/role. Filter strings use case-insensitive exact matching; a person
+and role must match the same credit. Unknown filter keys and invalid ranges are
+rejected. Providers must reject unsupported conditions, never silently ignore
+one. Capability declarations describe evaluable fields, not complete tag coverage.
+Missing values do not satisfy a condition.
+
+Pages carry `index_id`, `indexed_at`, matched `total`, `offset`, `next_offset`, and
+`items` (reference, metadata, attributes). An offset above zero requires the same
+index ID. Hosts verify instance/kind and page consistency. Snapshot expiration
+must produce an error; clients restart the search, rather than mix generations.
+`refresh` is allowed only for a first page without an index ID. Source-owned
+snapshots do not imply an atomic snapshot of the upstream server, a permanent
+Core library index, saved searches or playlist mutation support. No credentials,
+file paths or delivery URLs belong in catalog attributes.
+
 ## License
 
 DFMPD-authored software in this repository is licensed under the

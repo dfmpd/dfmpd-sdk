@@ -184,6 +184,7 @@ func Register(b *protocol.Backend, p Provider) {
 			return checked(v, new(Page))
 		}
 	}
+	registerCatalog(b, p)
 	for _, method := range []string{"source.search", "source.browse"} {
 		b.Handlers[method] = func(ctx context.Context, raw json.RawMessage) (any, error) {
 			var q Query

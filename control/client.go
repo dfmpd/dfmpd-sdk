@@ -32,7 +32,7 @@ func Call(ctx context.Context, socket, method string, params any, result any) (e
 	if method == "setup.add" || method == "setup.describe" || method == "setup.status" {
 		timeout = 65 * time.Second
 	}
-	if method == "daemon.reload" || method == "queue.add_collection" {
+	if method == "daemon.reload" || method == "queue.add_collection" || method == "queue.replace_collection" {
 		timeout = 35 * time.Second
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
